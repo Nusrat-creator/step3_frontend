@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driving Experience Log</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- JSON data for the form variables (step1B.json / step1D.json) -->
+  <script>
+    const WEATHERS = [
+      { weather_id: 1, weather: "sunny" },
+      { weather_id: 2, weather: "cloudy" },
+      { weather_id: 3, weather: "rainy" },
+      { weather_id: 4, weather: "snowy" },
+      { weather_id: 5, weather: "stormy" },
+      { weather_id: 6, weather: "foggy" },
+      { weather_id: 7, weather: "windy" },
+      { weather_id: 8, weather: "hazy" },
+      { weather_id: 9, weather: "overcast" },
+      { weather_id: 10, weather: "drizzle" }
+    ];
+
+    const TRAFFIC_LEVELS = [
+      { traffic_density_id: 1, traffic_density: "light" },
+      { traffic_density_id: 2, traffic_density: "moderate" },
+      { traffic_density_id: 3, traffic_density: "heavy" }
+    ];
+
+    const ROAD_SURFACES = [
+      { road_surface_id: 1, road_surface: "dry" },
+      { road_surface_id: 2, road_surface: "wet" },
+      { road_surface_id: 3, road_surface: "icy" },
+      { road_surface_id: 4, road_surface: "snowy" },
+      { road_surface_id: 5, road_surface: "gravel" }
+    ];
+
+    const LICENSE_CLASSES = [
+      { license_class: "A", description: "motorcycle" },
+      { license_class: "B", description: "passenger car" },
+      { license_class: "C", description: "truck" },
+      { license_class: "D", description: "bus" },
+      { license_class: "E", description: "trailer" }
+    ];
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <h1>Driving Experience Log</h1>
+    <p>Fill in the form, save the trip, and track your total distance.</p>
+  </header>
+
+  <main>
+    <form id="experienceForm">
+
+      <!-- 1 · Trip -->
+      <section class="card">
+        <h2><span>1</span>Trip</h2>
+        <div class="row">
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+          </div>
+          <div class="field">
+            <label for="kilometres">Distance travelled (km)</label>
+            <input type="number" id="kilometres" min="1" max="2000" placeholder="e.g. 252" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="startTime">Starting time</label>
+            <input type="time" id="startTime" required>
+          </div>
+          <div class="field">
+            <label for="arrivalTime">Arrival time</label>
+            <input type="time" id="arrivalTime" required>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · Driving conditions (selects filled dynamically) -->
+      <section class="card">
+        <h2><span>2</span>Driving conditions</h2>
+
+        <div class="field">
+          <label for="weather">Weather</label>
+          <select id="weather" required>
+            <option value="">-- Choose --</option>
+          </select>
+          <script>
+            WEATHERS.forEach(function (item) {
+              const optionHTML = `<option value="${item.weather_id}">${item.weather}</option>`;
+              document.getElementById("weather").insertAdjacentHTML("beforeend", optionHTML);
+            });
+          </script>
+        </div>
+
+        <div class="field">
+          <label for="traffic">Traffic density</label>
+          <select id="traffic" required>
+            <option value="">-- Choose --</option>
+          </select>
+          <script>
+            TRAFFIC_LEVELS.forEach(function (item) {
+              const optionHTML = `<option value="${item.traffic_density_id}">${item.traffic_density}</option>`;
+              document.getElementById("traffic").insertAdjacentHTML("beforeend", optionHTML);
+            });
+          </script>
+        </div>
+
+        <div class="field">
+          <label for="surface">Road surface</label>
+          <select id="surface" required>
+            <option value="">-- Choose --</option>
+          </select>
+          <script>
+            ROAD_SURFACES.forEach(function (item) {
+              const optionHTML = `<option value="${item.road_surface_id}">${item.road_surface}</option>`;
+              document.getElementById("surface").insertAdjacentHTML("beforeend", optionHTML);
+            });
+          </script>
+        </div>
+      </section>
+
+      <!-- 3 · Alcohol check -->
+      <section class="card">
+        <h2><span>3</span>Alcohol check</h2>
+        <label class="check">
+          <input type="checkbox" id="alcoholFlag">
+          Alcohol in the driver's system
+        </label>
+        <div class="row">
+          <div class="field">
+            <label for="bac">Blood alcohol concentration (g/dL)</label>
+            <input type="number" id="bac" min="0" max="0.5" step="0.01" value="0" disabled>
+          </div>
+          <div class="field">
+            <label for="alcoholResult">Alcohol test result</label>
+            <select id="alcoholResult">
+              <option value="negative">negative</option>
+              <option value="positive">positive</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · Violations -->
+      <section class="card">
+        <h2><span>4</span>Violations</h2>
+        <div class="row">
+          <div class="field">
+            <label for="tickets">Speed tickets (total)</label>
+            <input type="number" id="tickets" min="0" max="99" value="0" required>
+          </div>
+          <div class="field">
+            <label for="points">Current penalty points</label>
+            <input type="number" id="points" min="0" max="100" value="0" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="recentTickets">Speed tickets in the last 12 months</label>
+          <input type="number" id="recentTickets" min="0" max="99" value="0" required>
+        </div>
+      </section>
+
+      <!-- 5 · Driver experience -->
+      <section class="card">
+        <h2><span>5</span>Driver experience</h2>
+        <div class="row">
+          <div class="field">
+            <label for="years">Years of driving experience</label>
+            <input type="number" id="years" min="0" max="70" value="0" required>
+          </div>
+          <div class="field">
+            <label for="nightHours">Night driving experience (hours)</label>
+            <input type="number" id="nightHours" min="0" max="20000" value="0" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="license">License class</label>
+          <select id="license" required>
+            <option value="">-- Choose --</option>
+          </select>
+          <script>
+            LICENSE_CLASSES.forEach(function (item) {
+              const optionHTML = `<option value="${item.license_class}">${item.license_class} — ${item.description}</option>`;
+              document.getElementById("license").insertAdjacentHTML("beforeend", optionHTML);
+            });
+          </script>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="reset" class="ghost">Reset form</button>
+        <button type="submit" class="primary">Save experience</button>
+      </div>
+
+      <p id="formMsg" class="msg" hidden></p>
+    </form>
+
+    <!-- Review (step 3C) -->
+    <section class="card">
+      <h2><span>✓</span>Recorded experiences</h2>
+      <p class="totals"><b id="count">0</b> experiences · <b id="totalKm">0</b> km total</p>
+      <ul id="experienceList"></ul>
+      <button type="button" id="clearBtn" class="ghost small">Clear all</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>Data is stored locally in your browser (localStorage).</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
